@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8">
+<h2>売上一括登録（モック）</h2>
+
+<section>
+  <h3>同期で取り込み</h3>
+  <input id="syncFile" type="file" accept=".csv">
+  <button onclick="upload('sync')">登録</button>
+  <pre id="syncOut"></pre>
+</section>
+
+<section>
+  <h3>非同期で取り込み</h3>
+  <input id="asyncFile" type="file" accept=".csv">
+  <button onclick="upload('async')">登録</button>
+  <pre id="asyncOut"></pre>
+</section>
+
+<section>
+  <h3>履歴</h3>
+  <button onclick="loadFiles()">再読込</button>
+  <pre id="filesOut"></pre>
+</section>
+
+<script>
+const BASE = '/api/inventory';
+async function upload(mode) {
+  const input = document.getElementById(mode+'File');
+  const out   = document.getElementById(mode+'Out');
+  const fd = new FormData();
+  if (!input.files[0]) { out.textContent = 'ファイル未選択'; return; }
+  fd.append('file', input.files[0]);
+  const res = await fetch(`${BASE}/import-sales?mode=${mode}`, { method:'POST', body: fd });
+  out.textContent = `${res.status} ${res.statusText}\n` + await res.text();
+}
+async function loadFiles(){
+  const res = await fetch(`${BASE}/import-sales/files`);
+  filesOut.textContent = await res.text();
+}
+</script>

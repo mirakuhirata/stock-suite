@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在庫管理システム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        /* ヘッダー */
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #3498db;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 20px;
+        }
+
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+
+        /* コンテナ */
+        .container {
+            display: flex;
+            height: calc(100vh - 70px);
+        }
+
+        /* サイドバー */
+        .sidebar {
+            width: 250px;
+            background-color: #34495e;
+            color: white;
+            padding: 20px 0;
+        }
+
+        .sidebar-btn {
+            width: 100%;
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            color: white;
+            text-align: left;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .sidebar-btn:hover {
+            background-color: #2c3e50;
+        }
+
+        .sidebar-btn.active {
+            background-color: #3498db;
+            border-left: 4px solid #2980b9;
+        }
+
+        /* メインコンテンツ */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .content-header {
+            margin-bottom: 30px;
+        }
+
+        .content-header h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        /* フォーム */
+        .form-section {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: #f9f9f9;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .add-btn {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .add-btn:hover {
+            background-color: #229954;
+        }
+
+        /* テーブル */
+        .table-section {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: 500;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            margin-right: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: opacity 0.3s;
+        }
+
+        .edit-btn {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .action-btn:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <!-- ヘッダー -->
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">📦</div>
+            <span>在庫管理システム</span>
+        </div>
+        <button class="logout-btn" onclick="logout()">ログアウト</button>
+    </div>
+
+    <!-- メインコンテナ -->
+    <div class="container">
+        <!-- サイドバー -->
+        <div class="sidebar">
+            <button class="sidebar-btn active">商品一覧</button>
+            <button class="sidebar-btn">売上一括登録</button>
+        </div>
+
+        <!-- メインコンテンツ -->
+        <div class="main-content">
+
+            <!-- 新規登録フォーム -->
+            <div class="form-section">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>商品名</label>
+                        <input type="text" id="itemName" placeholder="商品名" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>単価</label>
+                        <input type="text" id="unitPrice" placeholder="単価" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>説明</label>
+                        <input type="text" id="description" placeholder="説明" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label style="visibility: hidden;">ボタン</label>
+                        <button class="add-btn" onclick="showAddForm()">追加</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 商品一覧テーブル -->
+            <div class="table-section">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>商品ID</th>
+                            <th>商品名</th>
+                            <th>単価</th>
+                            <th>説明</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemList">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 商品一覧読み込み
+        function loadItems() {
+            fetch('/api/items')
+                .then(response => response.json())
+                .then(items => {
+                    const tbody = document.getElementById('itemList');
+                    tbody.innerHTML = '';
+                    
+                    items.forEach(item => {
+                        const row = `
+                            <tr>
+                                <td>${item.productId}</td>
+                                <td>${item.productName}</td>
+                                <td>¥${item.price.toLocaleString()}</td>
+                                <td>${item.description || ''}</td>
+                                <td>
+                                    <button class="action-btn edit-btn" onclick="editItem(${item.productId})">編集</button>
+                                    <button class="action-btn delete-btn" onclick="deleteItem(${item.productId})">削除</button>
+                                </td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        // 商品追加フォーム表示（今後の実装用）
+        function showAddForm() {
+            alert('追加フォームは今後実装予定です');
+            // 今後、他の方が作成した追加フォームへ遷移
+        }
+
+        // 商品編集（今後の実装用）
+        // function editItem(id) {
+        //     alert('編集機能は今後実装予定です（ID: ' + id + '）');
+        // }
+
+        // 商品削除（今後の実装用）
+        // function deleteItem(id) {
+        //     if (confirm('本当に削除しますか?')) {
+        //         fetch(`/api/items/${id}`, {
+        //             method: 'DELETE'
+        //         })
+        //         .then(() => {
+        //             alert('削除しました');
+        //             loadItems();
+        //         })
+        //         .catch(error => {
+        //             console.error('Error:', error);
+        //             alert('削除に失敗しました');
+        //         });
+        //     }
+        // }
+
+        // ログアウト（今後の実装用）
+        function logout() {
+            // 今後、ログインページへ遷移
+        }
+
+        // ページ読み込み時
+        window.onload = loadItems;
+    </script>
+</body>
+</html>

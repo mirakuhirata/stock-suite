@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8">
+<title>商品一覧（ダミー）</title>
+<h1>商品一覧（ダミー）</h1>
+<p>ここに一覧が出ます。</p>
+<button id="logout">ログアウト</button>
+<script>
+document.getElementById('logout').addEventListener('click', async () => {
+  await fetch('/api/logout/', { method:'POST' });
+  location.href = '/login';
+});
+</script>
+

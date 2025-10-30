@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8">
+<title>ログイン（モック）</title>
+<form id="f">
+  ユーザー名 <input name="username" required maxlength="32"><br>
+  パスワード <input name="password" type="password" required><br>
+  <button id="btn">ログイン</button>
+</form>
+<p id="msg" style="color:red"></p>
+<script>
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('btn');
+  btn.disabled = true;            // 二重送信防止
+  const fd = new FormData(e.target);
+  const res = await fetch('/api/inventory/login/', {   // 送信先
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: fd.get('username'),
+      password: fd.get('password')
+    })
+  });
+  if (!res.ok) {
+    document.getElementById('msg').textContent = 'ユーザー名またはパスワードが違います。';
+    btn.disabled = false;
+    return;
+  }
+  const data = await res.json();  // { next: "/inventory/product" } を想定
+  location.href = data.next || '/inventory/product';
+});
+</script>
